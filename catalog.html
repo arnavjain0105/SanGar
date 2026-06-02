@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog — Sandeep Garments</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1a1a2e; --accent: #c8a96e; --accent-dark: #a8893e;
+      --light: #f9f5ef; --white: #fff; --text: #2d2d2d; --muted: #7a7a7a;
+      --border: #e8e0d0;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--text); }
+
+    nav {
+      background: var(--primary); padding: 0 2.5rem;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.3rem; text-decoration: none; }
+    .logo span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-right a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    .nav-right a:hover { color: var(--accent); }
+    .cart-btn {
+      background: var(--accent); color: var(--primary); border: none;
+      padding: 8px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+      font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: background 0.2s;
+    }
+    .cart-btn:hover { background: var(--accent-dark); }
+    .cart-count {
+      background: var(--primary); color: var(--accent);
+      border-radius: 50%; width: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700;
+    }
+
+    .page-hero {
+      background: var(--primary); color: #fff;
+      padding: 3rem 2.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-hero h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
+    .page-hero h1 span { color: var(--accent); }
+    .page-hero p { color: rgba(255,255,255,0.55); font-size: 0.9rem; margin-top: 0.4rem; font-weight: 300; }
+
+    /* TIER TABLE */
+    .tier-bar { background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.25); padding: 1rem 2.5rem; }
+    .tier-label-row { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; font-size: 0.8rem; }
+    .tier-label-row strong { color: var(--accent); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; margin-right: 0.5rem; }
+    .tier-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--white); border: 1px solid var(--border);
+      padding: 4px 12px; font-size: 0.78rem;
+    }
+    .tier-pill .dis { color: var(--accent); font-weight: 600; }
+    .tier-pill.active { background: var(--accent); border-color: var(--accent); color: var(--primary); }
+    .tier-pill.active .dis { color: var(--primary); }
+
+    .catalog-body { display: grid; grid-template-columns: 240px 1fr; gap: 0; min-height: 70vh; }
+
+    /* SIDEBAR */
+    .sidebar { background: var(--white); border-right: 1px solid var(--border); padding: 1.5rem; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+    .sidebar h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 0.75rem; margin-top: 1.25rem; }
+    .sidebar h3:first-child { margin-top: 0; }
+    .cat-filter-btn {
+      display: block; width: 100%; text-align: left; padding: 8px 12px;
+      background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; color: var(--text); transition: background 0.15s;
+      border-radius: 3px;
+    }
+    .cat-filter-btn:hover { background: var(--light); }
+    .cat-filter-btn.active { background: var(--accent); color: var(--primary); font-weight: 500; }
+    .sort-select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; outline: none;
+      background: var(--light); margin-top: 0.25rem;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+    .search-wrap { position: relative; margin-bottom: 1rem; }
+    .search-wrap input {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; outline: none;
+      background: var(--light);
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+
+    /* PRODUCTS GRID */
+    .products-area { padding: 1.5rem; }
+    .results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--muted); }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
+
+    .product-card {
+      background: var(--white); border: 1px solid var(--border);
+      transition: border-color 0.25s, transform 0.25s; position: relative;
+    }
+    .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .product-card.out-of-stock { opacity: 0.65; }
+    .featured-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--accent); color: var(--primary);
+      font-size: 0.65rem; padding: 3px 9px; font-weight: 600; letter-spacing: 0.5px;
+    }
+    .card-img { background: var(--light); height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; border-bottom: 1px solid var(--border); }
+    .card-body { padding: 1rem; }
+    .card-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 0.35rem; }
+    .card-name { font-weight: 500; color: var(--primary); font-size: 0.9rem; margin-bottom: 0.75rem; line-height: 1.4; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 0.3rem; }
+    .price-original { font-size: 0.8rem; color: var(--muted); text-decoration: line-through; display: none; }
+    .price-final { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--primary); font-weight: 700; }
+    .discount-tag { font-size: 0.72rem; color: #1e8449; background: #eafaf1; padding: 2px 7px; font-weight: 500; }
+    .moq-note { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .stock-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .stock-indicator { font-size: 0.75rem; font-weight: 500; }
+    .stock-ok   { color: #1e8449; }
+    .stock-low  { color: #e67e22; }
+    .stock-out  { color: #c0392b; }
+    .stock-bar-wrap { width: 80px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .stock-bar { height: 100%; border-radius: 2px; transition: width 0.4s; }
+    .qty-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; }
+    .qty-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .qty-input {
+      width: 70px; padding: 5px 8px; border: 1px solid var(--border);
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; text-align: center;
+    }
+    .qty-input:focus { border-color: var(--accent); }
+    .add-btn {
+      width: 100%; background: var(--primary); color: #fff; border: none;
+      padding: 9px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+      font-weight: 500; cursor: pointer; transition: background 0.2s;
+    }
+    .add-btn:hover { background: #2c2c50; }
+    .add-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+    /* CART PANEL */
+    .cart-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 300; }
+    .cart-overlay.open { display: block; }
+    .cart-panel {
+      position: fixed; right: 0; top: 0; height: 100vh; width: 380px;
+      background: var(--white); z-index: 301; display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.3s;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+    }
+    .cart-panel.open { transform: translateX(0); }
+    .cart-header {
+      background: var(--primary); color: #fff; padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-header h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+    .close-cart { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 1.3rem; cursor: pointer; }
+    .close-cart:hover { color: #fff; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+    .cart-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 0.9rem; }
+    .cart-item { display: flex; align-items: flex-start; gap: 12px; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .cart-item-icon { font-size: 1.8rem; flex-shrink: 0; width: 44px; height: 44px; background: var(--light); display: flex; align-items: center; justify-content: center; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 0.875rem; font-weight: 500; color: var(--primary); margin-bottom: 3px; }
+    .cart-item-meta { font-size: 0.78rem; color: var(--muted); }
+    .cart-item-price { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--primary); font-weight: 700; white-space: nowrap; }
+    .cart-remove { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.9rem; padding: 4px; }
+    .cart-footer { border-top: 1px solid var(--border); padding: 1.25rem 1.5rem; }
+    .cart-total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+    .cart-total-row .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .cart-total-row .value { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .cart-saving { font-size: 0.78rem; color: #1e8449; margin-bottom: 1rem; }
+    .enquire-btn {
+      width: 100%; background: var(--accent); color: var(--primary); border: none;
+      padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: background 0.2s; letter-spacing: 0.3px;
+    }
+    .enquire-btn:hover { background: var(--accent-dark); }
+    .clear-cart { width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; cursor: pointer; margin-top: 0.5rem; transition: border-color 0.2s; }
+    .clear-cart:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--primary); color: #fff; padding: 10px 22px; font-size: 0.85rem; z-index: 999; border-left: 3px solid var(--accent); transition: transform 0.3s; white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 800px) {
+      .catalog-body { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; }
+      .sidebar h3 { width: 100%; }
+      .cart-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<script src="products.js"></script>
+
+<nav>
+  <a href="index.html" class="logo">Sandeep <span>Garments</span></a>
+  <div class="nav-right">
+    <a href="index.html">Home</a>
+    <a href="admin.html">Admin</a>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div>
+    <h1>Product <span>Catalog</span></h1>
+    <p>Live pricing · Real-time stock · Bulk discounts applied automatically</p>
+  </div>
+</div>
+
+<!-- DISCOUNT TIER BAR -->
+<div class="tier-bar">
+  <div class="tier-label-row">
+    <strong>Bulk Discounts:</strong>
+    <div id="tierPills"></div>
+  </div>
+</div>
+
+<div class="catalog-body">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h3>Search</h3>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search products…" oninput="renderProducts()">
+    </div>
+    <h3>Category</h3>
+    <button class="cat-filter-btn active" data-cat="" onclick="setCategory(this, '')">All Products</button>
+    <button class="cat-filter-btn" data-cat="mens"    onclick="setCategory(this,'mens')">Men's Wear</button>
+    <button class="cat-filter-btn" data-cat="womens"  onclick="setCategory(this,'womens')">Women's Wear</button>
+    <button class="cat-filter-btn" data-cat="kids"    onclick="setCategory(this,'kids')">Kids</button>
+    <button class="cat-filter-btn" data-cat="fabrics" onclick="setCategory(this,'fabrics')">Fabrics</button>
+    <button class="cat-filter-btn" data-cat="sports"  onclick="setCategory(this,'sports')">Sportswear</button>
+    <button class="cat-filter-btn" data-cat="ethnic"  onclick="setCategory(this,'ethnic')">Ethnic Wear</button>
+    <h3>Sort By</h3>
+    <select class="sort-select" id="sortSelect" onchange="renderProducts()">
+      <option value="default">Default</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="stock-desc">In Stock First</option>
+      <option value="name-asc">Name A–Z</option>
+    </select>
+    <h3 style="margin-top:1.5rem">Stock Filter</h3>
+    <button class="cat-filter-btn" id="inStockBtn" onclick="toggleInStock()">Show In-Stock Only</button>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="products-area">
+    <div class="results-bar">
+      <span id="resultsCount">Loading…</span>
+      <span style="font-size:0.75rem">Prices shown are base wholesale rates. Discounts applied by quantity.</span>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h3>Your Inquiry Cart</h3>
+    <button class="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span class="label">Estimated Total</span>
+      <span class="value" id="cartTotal">₹0</span>
+    </div>
+    <div class="cart-saving" id="cartSaving"></div>
+    <button class="enquire-btn" onclick="sendInquiry()">Send Inquiry →</button>
+    <button class="clear-cart" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let products = loadProducts();
+let tiers = JSON.parse(localStorage.getItem("sg_tiers") || "null") || DISCOUNT_TIERS;
+let cart = [];
+let currentCat = "";
+let inStockOnly = false;
+
+const catLabels = { mens:"Men's Wear", womens:"Women's Wear", kids:"Kids", fabrics:"Fabrics", sports:"Sportswear", ethnic:"Ethnic Wear" };
+
+// ─── DISCOUNT LOGIC ──────────────────────────────────────────────────────────
+function getTotalQty() { return cart.reduce((s, i) => s + i.qty, 0); }
+
+function getDiscount() {
+  const qty = getTotalQty();
+  let d = 0;
+  tiers.forEach(t => { if (qty >= t.minQty) d = t.discount; });
+  return d;
+}
+
+function discountedPrice(base) {
+  const d = getDiscount();
+  return d > 0 ? Math.round(base * (1 - d / 100)) : base;
+}
+
+// ─── TIER PILLS ───────────────────────────────────────────────────────────────
+function renderTierPills() {
+  const qty = getTotalQty();
+  document.getElementById("tierPills").innerHTML = tiers.map(t => {
+    const active = qty >= t.minQty && (tiers.indexOf(t) === tiers.length - 1 || qty < tiers[tiers.indexOf(t)+1]?.minQty);
+    return `<span class="tier-pill ${active?'active':''}">${t.label} <span class="dis">${t.discount > 0 ? t.discount+'% off' : 'base price'}</span></span>`;
+  }).join(" ");
+}
+
+// ─── PRODUCTS GRID ────────────────────────────────────────────────────────────
+function setCategory(el, cat) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-filter-btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  renderProducts();
+}
+function toggleInStock() {
+  inStockOnly = !inStockOnly;
+  const btn = document.getElementById("inStockBtn");
+  btn.classList.toggle("active", inStockOnly);
+  btn.textContent = inStockOnly ? "✓ In-Stock Only" : "Show In-Stock Only";
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const sort = document.getElementById("sortSelect").value;
+  const disc = getDiscount();
+
+  let filtered = products.filter(p =>
+    (!currentCat || p.category === currentCat) &&
+    (!inStockOnly || p.stock > 0) &&
+    (!q || p.name.toLowerCase().includes(q))
+  );
+
+  if (sort === "price-asc")   filtered.sort((a,b) => a.price - b.price);
+  if (sort === "price-desc")  filtered.sort((a,b) => b.price - a.price);
+  if (sort === "stock-desc")  filtered.sort((a,b) => b.stock - a.stock);
+  if (sort === "name-asc")    filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+  document.getElementById("resultsCount").textContent = `${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+
+  if (!filtered.length) {
+    document.getElementById("productsGrid").innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">No products found.</div>`;
+    return;
+  }
+
+  document.getElementById("productsGrid").innerHTML = filtered.map(p => {
+    const final = discountedPrice(p.price);
+    const maxStock = 500;
+    const stockPct = Math.min(100, Math.round((p.stock / maxStock) * 100));
+    const stockColor = p.stock === 0 ? "#c0392b" : p.stock < 50 ? "#e67e22" : "#1e8449";
+    const stockLabel = p.stock === 0 ? "Out of stock" : p.stock < 50 ? `Only ${p.stock} left` : `${p.stock.toLocaleString()} in stock`;
+    const stockClass = p.stock === 0 ? "stock-out" : p.stock < 50 ? "stock-low" : "stock-ok";
+    const cartItem = cart.find(c => c.id === p.id);
+    const qtyVal = cartItem ? cartItem.qty : p.moq;
+    return `
+      <div class="product-card ${p.stock === 0 ? 'out-of-stock' : ''}">
+        ${p.featured ? '<div class="featured-badge">Featured</div>' : ''}
+        <div class="card-img">${p.img}</div>
+        <div class="card-body">
+          <div class="card-cat">${catLabels[p.category]}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="price-row">
+            <div class="price-original" id="orig-${p.id}" style="${disc>0?'display:block':''}">₹${p.price.toLocaleString()}</div>
+            <div class="price-final" id="final-${p.id}">₹${final.toLocaleString()}</div>
+            ${disc > 0 ? `<span class="discount-tag">${disc}% off</span>` : ''}
+          </div>
+          <div class="moq-note">Min. order: ${p.moq} ${p.unit}${p.moq > 1 ? 's' : ''}</div>
+          <div class="stock-row">
+            <span class="stock-indicator ${stockClass}">${stockLabel}</span>
+            <div class="stock-bar-wrap"><div class="stock-bar" style="width:${stockPct}%;background:${stockColor}"></div></div>
+          </div>
+          <div class="qty-row">
+            <span class="qty-label">Qty</span>
+            <input class="qty-input" type="number" id="qty-${p.id}" value="${qtyVal}" min="${p.moq}" step="${p.moq}">
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})" ${p.stock === 0 ? 'disabled' : ''}>
+            ${p.stock === 0 ? 'Out of Stock' : cartItem ? '✓ Update Cart' : '+ Add to Inquiry'}
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ─── CART ─────────────────────────────────────────────────────────────────────
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  const qtyInput = document.getElementById(`qty-${id}`);
+  const qty = parseInt(qtyInput.value) || p.moq;
+  if (qty < p.moq) { showToast(`Min order is ${p.moq} ${p.unit}s`); return; }
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty = qty;
+  else cart.push({ id, qty });
+  renderCart();
+  renderProducts();
+  renderTierPills();
+  showToast(`✓ ${p.name} added to inquiry`);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  renderCart();
+  renderProducts();
+  renderTierPills();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
+  renderProducts();
+  renderTierPills();
+  closeCart();
+}
+
+function renderCart() {
+  const disc = getDiscount();
+  document.getElementById("cartCount").textContent = cart.length;
+  if (!cart.length) {
+    document.getElementById("cartItems").innerHTML = `<div class="cart-empty">Your inquiry cart is empty.<br>Add products to build your order.</div>`;
+    document.getElementById("cartTotal").textContent = "₹0";
+    document.getElementById("cartSaving").textContent = "";
+    return;
+  }
+  let total = 0, saving = 0;
+  document.getElementById("cartItems").innerHTML = cart.map(item => {
+    const p = products.find(x => x.id === item.id);
+    const final = discountedPrice(p.price);
+    const lineTotal = final * item.qty;
+    const origTotal = p.price * item.qty;
+    total += lineTotal;
+    saving += origTotal - lineTotal;
+    return `<div class="cart-item">
+      <div class="cart-item-icon">${p.img}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-meta">${item.qty} ${p.unit}s × ₹${final.toLocaleString()} ${disc>0?`<span style="color:#1e8449;font-size:0.72rem">(${disc}% off)</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="cart-item-price">₹${lineTotal.toLocaleString()}</div>
+        <button class="cart-remove" onclick="removeFromCart(${item.id})">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("cartTotal").textContent = "₹" + total.toLocaleString();
+  document.getElementById("cartSaving").textContent = saving > 0 ? `You save ₹${saving.toLocaleString()} with bulk discount` : "";
+}
+
+function openCart()  { document.getElementById("cartPanel").classList.add("open"); document.getElementById("cartOverlay").classList.add("open"); }
+function closeCart() { document.getElementById("cartPanel").classList.remove("open"); document.getElementById("cartOverlay").classList.remove("open"); }
+
+function sendInquiry() {
+  if (!cart.length) { showToast("Your cart is empty"); return; }
+  const disc = getDiscount();
+  const lines = cart.map(item => {
+    const p = products.find(x => x.id === item.id);
+    return `${p.name} — ${item.qty} ${p.unit}s @ ₹${discountedPrice(p.price).toLocaleString()} each`;
+  }).join("\n");
+  const total = cart.reduce((s,i) => s + discountedPrice(products.find(x=>x.id===i.id).price)*i.qty, 0);
+  const msg = `Bulk Inquiry from Catalog\n\nItems:\n${lines}\n\nTotal Qty: ${getTotalQty()}\nDiscount Applied: ${disc}%\nEstimated Total: ₹${total.toLocaleString()}\n\nPlease confirm pricing and availability.`;
+  const subject = encodeURIComponent("Wholesale Inquiry — Sandeep Garments");
+  const body = encodeURIComponent(msg);
+  window.location.href = `mailto:info@sandeepgarments.com?subject=${subject}&body=${body}`;
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderTierPills();
+renderProducts();
+renderCart();
+
+// Reload products if admin made changes in another tab
+window.addEventListener("storage", () => {
+  products = loadProducts();
+  tiers = JSON.parse(localStorage.getItem("sg_tiers") || "null") || DISCOUNT_TIERS;
+  renderProducts();
+  renderTierPills();
+});
+</script>
+</body>
+</html>
